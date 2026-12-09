@@ -46,6 +46,16 @@ if (text.trim().length === 0) {
 if (text.includes("\n") || text.includes("\r")) {
   fail("line is not a single line");
 }
+// Clean spacing: no leading/trailing space and no double spaces —
+// the gate counts every character, so each one must earn its place.
+if (text !== text.trim() || /  /.test(text)) {
+  fail("line has stray spacing");
+}
+// Valid UTF-8 round-trip: the apostrophe and "4 a.m." must survive
+// byte-for-byte, exactly as the scorer will read them.
+if (Buffer.from(text, "utf8").toString("utf8") !== text) {
+  fail("line is not valid UTF-8");
+}
 // The line must name the cat's looks, behaviour, and a crime —
 // a generic "cats are cute" line would lose on specificity.
 const lower = text.toLowerCase();
